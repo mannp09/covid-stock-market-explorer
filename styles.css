@@ -217,6 +217,7 @@ footer .content { display: flex; justify-content: space-between; gap: 16px; padd
   .story-stage { z-index: 2; height: 46vh; height: 46svh; margin-inline: -16px; padding: 12px 12px 0; background: #000; border-bottom: 1px solid var(--hair); }
   .story-chart { height: calc(46vh - 56px); height: calc(46svh - 56px); }
   .chart-title { margin-bottom: 4px; font-size: 13px; }
+  .story-stage .chart-title { padding-inline: 10px; }
   .steps { padding: 32px 0 12vh; gap: 20vh; }
   .step-card { padding: 22px; }
   .content.grid { grid-template-columns: 1fr; }
