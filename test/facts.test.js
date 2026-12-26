@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHAPTERS, EVENTS, LAWS, TYPES } from '../src/events.js';
-import { makeFacts, sinceCovid, percent, signed } from '../src/facts.js';
+import { CHAPTERS, EVENTS, LAWS, TYPES } from '../src/content/events.js';
+import { candles, cluster, fitting, INTERVALS, locator, sessionTicks } from '../src/core/candles.js';
+import { makeFacts, sinceCovid, percent, signed } from '../src/core/facts.js';
 
 const series = JSON.parse(readFileSync(new URL('../data/series.json', import.meta.url)));
 const f = makeFacts(series);
@@ -95,4 +96,56 @@ test('number formatting', () => {
   assert.equal(percent(-3.14), '\u22123.1%');
   assert.equal(signed(2), '+2.0%');
   assert.equal(signed(0.01), '0.0%');
+});
+
+test('candles cover every session once and join end to end', () => {
+  for (const { id } of INTERVALS) {
+    const list = candles(series.index, id);
+    list.forEach((c, k) => {
+      assert.equal(c.first, k ? list[k - 1].last + 1 : 0);
+      if (k) assert.equal(c.open, list[k - 1].close, 'opens at the close before it');
+      assert.equal(c.close, series.index[c.last][1]);
+      const inside = [c.open, ...series.index.slice(c.first, c.last + 1).map(([, v]) => v)];
+      assert.equal(c.high, Math.max(...inside));
+      assert.equal(c.low, Math.min(...inside));
+    });
+    assert.equal(list.at(-1).last, series.index.length - 1);
+  }
+});
+
+test('a day candle is the same move the page quotes', () => {
+  const day = candles(series.index, 'day').find((c) => c.to === '2020-03-16');
+  near((day.close / day.open - 1) * 100, f.move('2020-03-16'), 1e-9);
+});
+
+test('weeks start on Monday and months on the first', () => {
+  for (const c of candles(series.index, 'week')) {
+    assert.ok(new Date(c.from).getUTCDay() <= new Date(c.to).getUTCDay(), c.from);
+    assert.ok(Date.parse(c.to) - Date.parse(c.from) <= 4 * 86400000, c.from);
+  }
+  for (const c of candles(series.index, 'month')) assert.equal(c.from.slice(0, 7), c.to.slice(0, 7));
+});
+
+test('the chart picks candles that are wide enough to read', () => {
+  assert.equal(fitting(60, 1000), 'day');
+  assert.equal(fitting(1758, 1080), 'week');
+  assert.equal(fitting(1758, 330), 'month');
+});
+
+test('dates find their place between sessions', () => {
+  const where = locator(series.index);
+  series.index.forEach(([date], k) => assert.ok(Math.abs(where(date) - k) < 1e-9));
+  assert.ok(where('2020-02-22') > where('2020-02-21') && where('2020-02-22') < where('2020-02-24'));
+  assert.ok(where('2019-01-01') < 0);
+});
+
+test('date labels never crowd, at any zoom', () => {
+  for (const [a, b] of [[0, 1757], [30, 60], [100, 400], [900, 908], [-1, 252]]) {
+    for (const most of [4, 8, 13]) assert.ok(sessionTicks(series.index, a, b, most).length <= most, `${a} to ${b}, ${most}`);
+  }
+});
+
+test('close markers join and far ones stay apart', () => {
+  const groups = cluster([{ x: 0 }, { x: 10 }, { x: 80 }], 30);
+  assert.deepEqual(groups.map((g) => g.items.length), [2, 1]);
 });

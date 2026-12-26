@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Priced In: How The Market Traded COVID</title>
   <meta name="description" content="The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&amp;P 500 did. Before COVID, during it and since.">
@@ -17,12 +18,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#story">Skip to the timeline</a>
+  <a class="skip" href="#chart">Skip to the chart</a>
   <header class="nav">
     <div class="nav-inner">
       <a class="wordmark" href="#top">Priced In</a>
       <nav aria-label="Sections">
-        <a href="#story">Timeline</a>
+        <a href="#chart">Chart</a>
+        <a href="#story">Story</a>
         <a href="#money">Money</a>
         <a href="#news-days">News</a>
         <a href="#today">Now</a>
@@ -35,14 +37,33 @@
       <div class="hero">
         <h1>Priced In</h1>
         <p class="lede">How the stock market traded COVID: before it, through it and since.</p>
-        <div class="hero-line" id="hero-line"></div>
-        <div class="metrics" id="metrics"></div>
       </div>
+
+      <section class="explorer" id="chart" aria-label="Interactive chart">
+        <div class="controls">
+          <div class="seg" id="ranges" role="group" aria-label="Dates to show"></div>
+          <div class="seg" id="intervals" role="group" aria-label="Length of each candle"></div>
+        </div>
+        <p class="readout" id="readout"></p>
+        <div class="plot" id="plot" tabindex="0" role="application" aria-label="Candlestick chart of the S&amp;P 500 since the end of 2019. Left and right arrows move from candle to candle, plus and minus zoom, Shift with an arrow measures a change." aria-describedby="hint"></div>
+        <div class="navigator" id="navigator" aria-hidden="true"></div>
+        <div class="controls">
+          <div class="tools">
+            <button class="round" id="zoom-out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <button class="round" id="zoom-in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+            <button class="pill" id="measure" type="button" aria-pressed="false">Measure</button>
+          </div>
+          <label class="compare"><span>Below The Chart</span><select id="pane"></select></label>
+        </div>
+        <p class="hint" id="hint"></p>
+        <p class="note">S&amp;P 500, with the close on February 19, 2020 set to 100. Candles are built from daily closes: each opens at the close before it, and its wick marks the highest and lowest closes inside it, so a one-day candle has no wick.</p>
+        <div class="metrics" id="metrics"></div>
+      </section>
 
       <section class="story" id="story" aria-label="Timeline">
         <div class="story-stage">
           <div class="story-inner">
-            <p class="chart-title">S&amp;P 500, daily close, February 19, 2020 = 100</p>
+            <div class="story-head"><p class="chart-title">S&amp;P 500, February 19, 2020 = 100</p><button class="text-button" id="story-open" type="button">Open These Dates</button></div>
             <div class="story-chart" id="story-chart"></div>
           </div>
         </div>

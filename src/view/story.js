@@ -1,8 +1,9 @@
 // The scrolling chapter: one chart that moves through time as you read.
 
-import { svg, html, link, scale, ticks, dateTicks, pointAt } from './charts.js';
-import { time, longDate, shortDate, monthDate, dayDate, signed } from './facts.js';
-import { CHAPTERS, EVENTS } from './events.js';
+import { candleMarks, svg, html, link, scale, ticks } from './charts.js';
+import { candleName, candles, fitting, INTERVALS, sessionTicks } from '../core/candles.js';
+import { longDate, shortDate, dayDate, signed } from '../core/facts.js';
+import { CHAPTERS, EVENTS } from '../content/events.js';
 
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
@@ -10,10 +11,10 @@ const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 export class Story {
   constructor({ chart, steps, series, facts }) {
     this.chart = chart;
-    this.series = series.index;
-    this.points = this.series.map(([d, v]) => [time(d), v]);
+    this.index = series.index;
+    this.sets = Object.fromEntries(INTERVALS.map((i) => [i.id, candles(this.index, i.id)]));
+    this.at = new Map(this.index.map(([d], k) => [d, k]));
     this.f = facts;
-    this.fall = this.points.filter(([t]) => t >= time(facts.HIGH) && t <= time(facts.LOW));
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.tip = html('div', 'tip');
     this.steps = CHAPTERS.map((chapter, k) => this.buildStep(chapter, k));
@@ -41,8 +42,9 @@ export class Story {
   buildStep(chapter, k) {
     const events = EVENTS.filter((e) => e.date >= chapter.events[0] && e.date <= chapter.events[1]);
     const [from, to = this.f.last] = [chapter.view[0], chapter.view[1] ?? this.f.last];
-    const [t0, t1] = [time(from), time(to)];
-    const inside = this.points.filter(([t]) => t >= t0 && t <= t1).map(([, v]) => v);
+    const first = this.f.onOrAfter(from);
+    const last = to > this.f.last ? this.index.length - 1 : this.f.onOrAfter(to);
+    const inside = this.index.slice(Math.max(0, first - 1), last + 1).map(([, v]) => v);
     const [lo, hi] = [Math.min(...inside, 100), Math.max(...inside, 100)];
     const room = Math.max((hi - lo) * 0.14, 2);
 
@@ -67,7 +69,7 @@ export class Story {
     });
     card.append(list);
     node.append(card);
-    return { node, card, k, events: events.map((e) => time(this.f.session(e))), view: [t0, t1, lo - room, hi + room * 1.2] };
+    return { node, card, k, items: [...list.children], events: events.map((e) => this.at.get(this.f.session(e))), view: [first - 0.8, last + 0.8, lo - room, hi + room * 1.2] };
   }
 
   go(k) {
@@ -94,6 +96,14 @@ export class Story {
     this.raf = requestAnimationFrame(tick);
   }
 
+  /** Bring the story behind a badge into view. */
+  find(n) {
+    const item = this.steps[this.current].items[n];
+    item.scrollIntoView({ block: 'center' });
+    this.light(n);
+    if (!this.still) item.animate([{ background: 'rgb(41 151 255 / 0.28)' }, { background: 'transparent' }], { duration: 1400 });
+  }
+
   light(n) {
     this.lit = n;
     this.draw();
@@ -105,8 +115,10 @@ export class Story {
     if (!W || !H) return;
     const small = W < 560;
     const pad = { top: 16, right: small ? 12 : 24, bottom: 32, left: 44 };
-    const [t0, t1, lo, hi] = this.view;
-    const x = scale(t0, t1, pad.left, W - pad.right);
+    const [a, b, lo, hi] = this.view;
+    const goal = this.steps[this.current].view;
+    const by = fitting(goal[1] - goal[0], W - pad.left - pad.right);
+    const x = scale(a, b, pad.left, W - pad.right);
     const y = scale(lo, hi, H - pad.bottom, pad.top);
     const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `S&P 500, ${CHAPTERS[this.current].title}. February 19, 2020 equals 100.` });
 
@@ -114,57 +126,41 @@ export class Story {
       root.append(svg('line', { x1: pad.left, x2: W - pad.right, y1: y(v), y2: y(v), class: 'grid' }));
       root.append(svg('text', { x: pad.left - 10, y: y(v) + 4, 'text-anchor': 'end' }, v));
     }
-    const span = t1 - t0;
-    const close = span < 100 * 86400000;
-    for (const t of close ? twoWeeks(t0, t1) : dateTicks(t0, t1, W / (small ? 84 : 110))) {
-      const px = x(t);
-      if (px > W - pad.right - 26 || px < pad.left + 26) continue;
-      root.append(svg('text', { x: px, y: H - 8, 'text-anchor': 'middle' }, close ? dayDate(t) : span > 9e10 ? new Date(t).getUTCFullYear() : monthDate(t)));
+    for (const { k, label } of sessionTicks(this.index, a, b, W / (small ? 84 : 110))) {
+      const px = x(k);
+      if (px > W - pad.right - 20 || px < pad.left + 20) continue;
+      root.append(svg('text', { x: px, y: H - 8, 'text-anchor': 'middle' }, label));
     }
 
-    // Clip one session beyond each edge so the line runs off the frame.
-    const first = Math.max(0, this.points.findIndex(([t]) => t >= t0) - 1);
-    let end = this.points.findIndex(([t]) => t > t1);
-    end = end < 0 ? this.points.length : end + 1;
-    const visible = this.points.slice(first, end);
-    const d = visible.map(([t, v], k) => `${k ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    const visible = this.sets[by].filter((c) => c.last >= a - 1 && c.first <= b + 1);
+    const floor = H - pad.bottom;
     const clip = svg('clipPath', { id: 'frame' });
-    clip.append(svg('rect', { x: pad.left, y: 0, width: Math.max(0, W - pad.left - pad.right + 6), height: H - pad.bottom + 4 }));
+    clip.append(svg('rect', { x: pad.left, y: 0, width: Math.max(0, W - pad.left - pad.right + 6), height: floor + 4 }));
     root.append(clip);
     const plot = svg('g', { 'clip-path': 'url(#frame)' });
-    const floor = H - pad.bottom;
-    plot.append(
-      svg('path', { d: `${d}L${x(visible.at(-1)[0])} ${floor}L${x(visible[0][0])} ${floor}Z`, class: 'wash' }),
-      svg('line', { x1: pad.left, x2: W - pad.right, y1: y(100), y2: y(100), class: 'ref' }),
-      svg('path', { d, class: 'line', stroke: 'var(--blue)' }),
-      svg('path', { d: this.fall.map(([t, v], k) => `${k ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join(''), class: 'fall' }),
-    );
+    plot.append(svg('line', { x1: pad.left, x2: W - pad.right, y1: y(100), y2: y(100), class: 'ref' }), ...candleMarks(visible, x, y));
     root.append(plot);
-    const flags = this.place(x, y, pad, W);
+    const flags = this.place(x, y, pad, W, by);
     root.append(this.refLabel(W, pad, x, y, flags));
     this.badges(root, flags, progress);
     if (this.current === 1) {
-      const [t, v] = this.fall.at(-1);
-      root.append(svg('text', { x: W - pad.right, y: y(v) + 30, 'text-anchor': 'end', class: 'low', opacity: progress }, `${signed(v - 100)} by ${dayDate(t)}`));
+      const low = this.f.level(this.f.LOW);
+      root.append(svg('text', { x: W - pad.right, y: y(low) + 30, 'text-anchor': 'end', class: 'low', opacity: progress }, `${signed(low - 100)} by ${dayDate(this.f.LOW)}`));
     }
 
     const cross = svg('line', { y1: pad.top, y2: floor, class: 'cross', opacity: 0 });
-    const dot = svg('circle', { r: 5, class: 'dot', fill: 'var(--blue)', opacity: 0 });
-    root.append(cross, dot);
+    root.append(cross);
     const show = (event) => {
       const at = event.clientX - this.chart.getBoundingClientRect().left;
-      const t = Math.min(t1, Math.max(t0, t0 + ((at - pad.left) / (W - pad.left - pad.right)) * span));
-      const [date, value] = pointAt(this.series, t);
-      const px = Math.max(pad.left, x(time(date)));
+      const k = Math.min(this.index.length - 1, Math.max(0, Math.round(a + ((at - pad.left) / (W - pad.left - pad.right)) * (b - a))));
+      const candle = this.sets[by].find((c) => k <= c.last);
+      const px = Math.min(W - pad.right, Math.max(pad.left, x((candle.first + candle.last) / 2)));
       cross.setAttribute('x1', px);
       cross.setAttribute('x2', px);
-      dot.setAttribute('cx', px);
-      dot.setAttribute('cy', y(value));
-      for (const node of [cross, dot]) node.setAttribute('opacity', 1);
-      const move = this.f.move(date);
+      cross.setAttribute('opacity', 1);
       const row = html('div');
-      row.append(html('b', '', value.toFixed(1)), html('span', '', move === null ? '' : `${signed(move)} that day`));
-      this.tip.replaceChildren(html('strong', '', longDate(date)), row);
+      row.append(html('b', '', candle.close.toFixed(1)), html('span', '', `${signed((candle.close / candle.open - 1) * 100)} that ${by}`));
+      this.tip.replaceChildren(html('strong', '', candleName(candle, by)), row);
       this.tip.classList.add('on');
       const w = this.tip.offsetWidth;
       this.tip.style.transform = `translate(${px + 14 + w > W ? px - 14 - w : px + 14}px, ${H - pad.bottom - 78}px)`;
@@ -173,7 +169,7 @@ export class Story {
     root.addEventListener('pointerdown', show);
     root.addEventListener('pointerleave', () => {
       this.tip.classList.remove('on');
-      for (const node of [cross, dot]) node.setAttribute('opacity', 0);
+      cross.setAttribute('opacity', 0);
     });
     this.chart.replaceChildren(root, this.tip);
   }
@@ -184,8 +180,10 @@ export class Story {
     const level = y(100);
     const room = (left, middle) => {
       let gap = Infinity;
-      for (const [t, v] of this.points) {
-        const px = x(t);
+      const [from, to] = this.view.map(Math.floor);
+      for (let k = Math.max(0, from); k <= Math.min(to + 1, this.index.length - 1); k++) {
+        const px = x(k);
+        const v = this.index[k][1];
         if (px >= left - 8 && px <= left + wide + 8) gap = Math.min(gap, Math.abs(y(v) - middle));
       }
       for (const f of flags) {
@@ -205,7 +203,7 @@ export class Story {
   }
 
   /** Where each numbered badge goes. Neighbors that would touch sit in a row. */
-  place(x, y, pad, W) {
+  place(x, y, pad, W, by) {
     const lift = 30;
     const step = 26;
     const rows = [];
@@ -218,10 +216,11 @@ export class Story {
       row.right = row.x + half;
       return row;
     };
-    this.steps[this.current].events.forEach((t, n) => {
-      const px = x(t);
+    this.steps[this.current].events.forEach((k, n) => {
+      const candle = this.sets[by].find((c) => k <= c.last);
+      const px = x((candle.first + candle.last) / 2);
       if (px < pad.left - 1 || px > W - pad.right + 1) return;
-      let row = settle({ pins: [{ n, px, py: y(this.points.find(([d]) => d === t)[1]) }] });
+      let row = settle({ pins: [{ n, px, py: y(candle.high) }] });
       while (rows.length) {
         const before = rows.at(-1);
         if (before.right + step <= row.left || Math.abs(before.y - row.y) >= step) break;
@@ -240,23 +239,15 @@ export class Story {
     }
     root.append(stems);
     for (const f of flags) {
-      const g = svg('g', { class: `flag${this.lit === f.n ? ' on' : ''}`, opacity: progress });
+      const g = svg('g', { class: `flag pick${this.lit === f.n ? ' on' : ''}`, opacity: progress });
       g.append(
         svg('circle', { cx: f.bx, cy: f.by, r: 11, class: 'badge-dot' }),
         svg('text', { x: f.bx, y: f.by + 4.5, 'text-anchor': 'middle' }, f.n + 1),
       );
+      g.addEventListener('click', () => this.find(f.n));
       root.append(g);
     }
   }
-}
-
-/** Every second Monday in a range, for the close-up chapters. */
-function twoWeeks(t0, t1) {
-  const day = 86400000;
-  const first = t0 + ((8 - new Date(t0).getUTCDay()) % 7) * day;
-  const out = [];
-  for (let t = first; t <= t1; t += 14 * day) out.push(t);
-  return out;
 }
 
 export function moveLabel(move, note = '') {

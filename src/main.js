@@ -1,8 +1,8 @@
-import { CHAPTERS, CHECKS, EARNINGS, EVENTS, LAWS, TYPES } from './events.js';
-import { makeFacts, sinceCovid, longDate, monthDate, percent, shortDate, signed } from './facts.js';
-import { bars, html, lineChart, link } from './charts.js';
-import { heroLine } from './hero.js';
-import { Story, moveLabel } from './story.js';
+import { CHAPTERS, CHECKS, EARNINGS, EVENTS, LAWS, TYPES } from './content/events.js';
+import { makeFacts, sinceCovid, longDate, monthDate, percent, shortDate, signed } from './core/facts.js';
+import { bars, html, lineChart, link } from './view/charts.js';
+import { Explorer } from './view/explorer.js';
+import { Story, moveLabel } from './view/story.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,11 +26,28 @@ metric($('metrics'), f.whole(f.recovered('2020-04-15')), 'of the fall recovered 
 metric($('metrics'), shortDate(f.backAtHigh), 'back above the old high');
 metric($('metrics'), signed(f.latest - 100, 0), `above that high on ${shortDate(f.last)}`);
 
-heroLine($('hero-line'), series.index, f);
+// ------------------------------------------------------------ the chart
+
+const explorer = new Explorer({
+  series,
+  facts: f,
+  panes: [
+    { id: 'fed', name: 'Fed balance sheet', points: series.fedAssets, format: trillions, most: 10 },
+    { id: 'rate', name: 'Fed funds rate', points: series.fedFunds, format: (v) => percent(v, 2), most: 6 },
+    { id: 'jobs', name: 'Unemployment', points: series.unemployment, format: (v) => percent(v), most: 16 },
+    { id: 'saving', name: 'Saving rate', points: series.saving, format: (v) => percent(v), most: 34 },
+  ],
+});
+const toChart = () => $('chart').scrollIntoView({ block: 'start' });
 
 // ------------------------------------------------------------ story
 
-new Story({ chart: $('story-chart'), steps: $('steps'), series, facts: f });
+const story = new Story({ chart: $('story-chart'), steps: $('steps'), series, facts: f });
+$('story-open').addEventListener('click', () => {
+  explorer.look(story.steps[story.current].view);
+  toChart();
+  $('plot').focus({ preventScroll: true });
+});
 
 // ------------------------------------------------------------ priced in
 
@@ -59,7 +76,7 @@ bars($('laws'), LAWS.map((l) => ({ name: l.name, note: longDate(l.date), value: 
 bars($('checks'), CHECKS.map((c) => ({ name: c.name, note: `${c.each}, from ${c.from}`, value: c.total, link: c.source[1] })), { format: (v) => `$${v}B` });
 $('checks').append(html('p', 'sum', `Together, about $${CHECKS.reduce((n, c) => n + c.total, 0)} billion sent straight to households.`));
 
-const small = { from: '2019-01-01', to: f.last, height: 240 };
+const small = { from: '2019-01-01', to: f.last, height: 240, group: [] }; // one crosshair for all four
 const single = (host, label, points, y, format, extra = {}) => {
   const peak = points.reduce((a, b) => (b[1] > a[1] ? b : a));
   const notes = [peak, points.at(-1)].map(([date, value], k) => ({ date, value, text: format(value), end: k === 1 }));
@@ -79,10 +96,10 @@ $('earnings-text').textContent = `On June 30, 2020, analysts expected profits to
 
 const filters = ['All', ...TYPES];
 let chosen = 'All';
-const rows = EVENTS.map((event) => ({ event, session: f.session(event) }));
+const rows = EVENTS.map((event, n) => ({ event, n, session: f.session(event) }));
 const body = $('news').createTBody();
 const showNews = () => {
-  body.replaceChildren(...rows.filter(({ event }) => chosen === 'All' || event.type === chosen).map(({ event, session }) => {
+  body.replaceChildren(...rows.filter(({ event }) => chosen === 'All' || event.type === chosen).map(({ event, n, session }) => {
     const row = html('tr');
     const cell = (content, className) => {
       const td = html('td', className);
@@ -91,7 +108,14 @@ const showNews = () => {
     };
     cell(shortDate(event.date), 'when');
     const what = html('div');
-    what.append(html('b', '', event.title), html('span', '', event.text));
+    const title = html('button', 'text-button', event.title);
+    title.type = 'button';
+    title.title = 'See it on the chart';
+    title.addEventListener('click', () => {
+      toChart();
+      explorer.visit(n);
+    });
+    what.append(title, html('span', '', event.text));
     cell(what, 'what');
     cell(event.type, 'type');
     cell(moveLabel(f.move(session), session === event.date ? '' : shortDate(session)), 'num');

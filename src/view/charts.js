@@ -1,6 +1,6 @@
 // A small SVG chart kit: line charts with a crosshair, and diverging bars.
 
-import { time, monthDate, longDate, percent, signed } from './facts.js';
+import { time, monthDate, longDate, percent, signed } from '../core/facts.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -69,10 +69,13 @@ export function pointAt(points, t) {
  * lines: [{ name, points: [[date, value]], color, step?, format }]
  * marks: [{ date, label }] vertical notes. refs: [{ value, label }] level notes.
  */
-export function lineChart(host, { label, lines, y: [y0, y1], from, to, height = 260, tick, marks = [], refs = [], notes = [], band, yCount = 4 }) {
+export function lineChart(host, { label, lines, y: [y0, y1], from, to, height = 260, tick, marks = [], refs = [], notes = [], band, yCount = 4, group }) {
   const tip = html('div', 'tip');
   const t0 = time(from);
   const t1 = time(to);
+  const self = {}; // how charts in the same group move together
+  group?.push(self);
+  const all = (what, ...rest) => (group ?? [self]).forEach((chart) => chart[what]?.(...rest));
 
   const draw = () => {
     const W = host.clientWidth;
@@ -132,9 +135,7 @@ export function lineChart(host, { label, lines, y: [y0, y1], from, to, height = 
     const dots = lines.map((l) => svg('circle', { r: 5, fill: l.color, class: 'dot', opacity: 0 }));
     root.append(cross, ...dots);
 
-    const show = (event) => {
-      const at = event.clientX - host.getBoundingClientRect().left;
-      const t = Math.min(t1, Math.max(t0, t0 + ((at - pad.left) / (W - pad.left - pad.right)) * (t1 - t0)));
+    self.show = (t) => {
       const points = lines.map((l) => pointAt(l.points, t));
       const lead = time(points[0][0]);
       const px = x(Math.max(t0, lead));
@@ -158,12 +159,17 @@ export function lineChart(host, { label, lines, y: [y0, y1], from, to, height = 
       const left = px + 14 + w > W ? px - 14 - w : px + 14;
       tip.style.transform = `translate(${Math.max(0, left)}px, ${pad.top}px)`;
     };
-    root.addEventListener('pointermove', show);
-    root.addEventListener('pointerdown', show);
-    root.addEventListener('pointerleave', () => {
+    self.hide = () => {
       tip.classList.remove('on');
       for (const node of [cross, ...dots]) node.setAttribute('opacity', 0);
-    });
+    };
+    const follow = (event) => {
+      const at = event.clientX - host.getBoundingClientRect().left;
+      all('show', Math.min(t1, Math.max(t0, t0 + ((at - pad.left) / (W - pad.left - pad.right)) * (t1 - t0))));
+    };
+    root.addEventListener('pointermove', follow);
+    root.addEventListener('pointerdown', follow);
+    root.addEventListener('pointerleave', () => all('hide'));
     host.replaceChildren(root, tip);
   };
   new ResizeObserver(draw).observe(host);
@@ -190,6 +196,25 @@ export function bars(host, rows, { signedColor = false, format = signed } = {}) 
     list.append(item);
   }
   host.replaceChildren(list);
+}
+
+/** Two paths per color, however many candles there are. */
+export function candleMarks(list, x, y) {
+  const paths = { up: { wick: '', body: '' }, down: { wick: '', body: '' } };
+  for (const c of list) {
+    const p = paths[c.close >= c.open ? 'up' : 'down'];
+    const slot = x(c.last + 0.5) - x(c.first - 0.5);
+    const width = Math.max(1, Math.min(slot * 0.72, slot - 1, 22));
+    const middle = x((c.first + c.last) / 2);
+    const top = y(Math.max(c.open, c.close));
+    const height = Math.max(1.5, y(Math.min(c.open, c.close)) - top);
+    p.wick += `M${middle.toFixed(1)} ${y(c.high).toFixed(1)}V${y(c.low).toFixed(1)}`;
+    p.body += `M${(middle - width / 2).toFixed(1)} ${top.toFixed(1)}h${width.toFixed(1)}v${height.toFixed(1)}h${(-width).toFixed(1)}z`;
+  }
+  return Object.entries(paths).flatMap(([side, p]) => [
+    svg('path', { d: p.wick, class: `wick ${side}` }),
+    svg('path', { d: p.body, class: `candle ${side}` }),
+  ]);
 }
 
 export function link(text, href) {
