@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Priced In: How The Market Traded COVID</title>
+  <meta name="description" content="The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&amp;P 500 did. Before COVID, during it and since.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Priced In: How The Market Traded COVID">
+  <meta property="og:description" content="The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&amp;P 500 did.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mannp09.github.io/priced-in/">
+  <meta property="og:image" content="https://mannp09.github.io/priced-in/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the timeline</a>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="#top">Priced In</a>
+      <nav aria-label="Sections">
+        <a href="#story">Timeline</a>
+        <a href="#money">Money</a>
+        <a href="#news-days">News</a>
+        <a href="#today">Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="night">
+      <div class="hero">
+        <h1>Priced In</h1>
+        <p class="lede">How the stock market traded COVID: before it, through it and since.</p>
+        <div class="hero-line" id="hero-line"></div>
+        <div class="metrics" id="metrics"></div>
+      </div>
+
+      <section class="story" id="story" aria-label="Timeline">
+        <div class="story-stage">
+          <div class="story-inner">
+            <p class="chart-title">S&amp;P 500, daily close, February 19, 2020 = 100</p>
+            <div class="story-chart" id="story-chart"></div>
+          </div>
+        </div>
+        <div class="steps" id="steps"></div>
+      </section>
+    </div>
+
+    <section class="page" id="priced">
+      <div class="head">
+        <h2>Recovered Before It Was Signed</h2>
+        <p class="lede" id="priced-text"></p>
+      </div>
+      <div class="content">
+        <p class="legend"><span><i class="k-blue"></i>Share of the fall recovered</span><span><i class="k-orange"></i>Share of relief signed into law</span></p>
+        <div class="chart" id="priced-chart"></div>
+        <p class="note">Relief is the four laws listed below, sized by CBO's estimate of their cost. Markets move on what they expect, so the timing shows what was known when. It does not prove what caused what.</p>
+      </div>
+    </section>
+
+    <section class="tile" id="money">
+      <div class="head">
+        <h2>Where The Money Went</h2>
+        <p class="lede">Congress spent, the Fed bought bonds, and for a while people saved almost a third of their after-tax income.</p>
+      </div>
+      <div class="content grid">
+        <article class="panel"><h3>Relief Laws</h3><p>CBO cost estimates</p><div id="laws"></div></article>
+        <article class="panel"><h3>Checks</h3><p>Total paid to households</p><div id="checks"></div></article>
+        <article class="panel"><h3>Fed Balance Sheet</h3><p>Weekly, trillions of dollars</p><div class="chart" id="fed-chart"></div></article>
+        <article class="panel"><h3>Payments To People</h3><p>Monthly, annual rate, all government transfers</p><div class="chart" id="transfers-chart"></div></article>
+        <article class="panel"><h3>Saving Rate</h3><p>Monthly, share of after-tax income</p><div class="chart" id="saving-chart"></div></article>
+        <article class="panel"><h3>Fed Funds Rate</h3><p>Monthly average</p><div class="chart" id="rate-chart"></div></article>
+      </div>
+      <div class="content"><p class="note">The shaded band is the recession, February to April 2020.</p></div>
+    </section>
+
+    <section class="page" id="profits">
+      <div class="head">
+        <h2>Prices Turned First</h2>
+        <p class="lede" id="earnings-text"></p>
+      </div>
+      <div class="content">
+        <p class="chart-title">S&amp;P 500 earnings, change from a year earlier</p>
+        <div id="earnings"></div>
+        <p class="note">Lighter bars are what analysts expected at the time. Figures are FactSet's, as published in the reports linked from each row. The 2021 jumps are measured against very weak 2020 quarters.</p>
+      </div>
+    </section>
+
+    <section class="tile" id="news-days">
+      <div class="head">
+        <h2>Headline Days</h2>
+        <p class="lede">What the index did on the first trading day that could react.</p>
+      </div>
+      <div class="content">
+        <div class="filters" id="filters" role="group" aria-label="Show news about"></div>
+        <div class="panel table-panel" tabindex="0" role="region" aria-label="News and market moves">
+          <table id="news">
+            <thead><tr><th scope="col">Date</th><th scope="col">News</th><th scope="col">About</th><th scope="col" class="num">That day</th><th scope="col" class="num">Index</th><th scope="col">Source</th></tr></thead>
+          </table>
+        </div>
+        <p class="note">A date under a move means markets were closed, or the news came after the close, so the next session is used. Many things move a market on any one day.</p>
+      </div>
+    </section>
+
+    <section class="page" id="today">
+      <div class="head">
+        <h2>Then And Now</h2>
+        <p class="lede" id="now-text"></p>
+      </div>
+      <div class="content">
+        <p class="chart-title">Change since just before COVID</p>
+        <div id="now"></div>
+        <div class="metrics" id="now-metrics"></div>
+      </div>
+    </section>
+
+    <section class="tile sources">
+      <div class="content">
+        <h2>Sources And Method</h2>
+        <p>Market and economic series come from <a href="https://fred.stlouisfed.org">FRED</a>, through <span data-updated></span>: S&amp;P 500 (SP500), Fed assets (WALCL), M2 (M2SL), consumer prices (CPIAUCSL), fed funds (FEDFUNDS), unemployment (UNRATE), saving rate (PSAVERT), government transfers (A063RC1), after-tax corporate profits (CP) and GDP. Every news item links to the source it was checked against.</p>
+        <p>The index is price only, without dividends, rebased to 100 on February 19, 2020 and shown to one decimal. The S&amp;P 500 is a product of S&amp;P Dow Jones Indices. Economic data gets revised, so a figure here can differ from the one first reported.</p>
+        <p>This is history, for education. It is not investment advice.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="content">
+      <p>Made by <a href="https://mannp.com">Mann Patel</a></p>
+      <p><a href="https://github.com/mannp09/priced-in">Source on GitHub</a></p>
+    </div>
+  </footer>
+  <noscript><p class="noscript">This page draws its charts with JavaScript. Turn it on to see them.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "priced-in",
+  "version": "1.0.0",
+  "description": "How the stock market traded COVID-19: the news, the stimulus, the earnings and the vaccines, on one timeline.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Mann Patel (https://mannp.com)",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  }
+}
