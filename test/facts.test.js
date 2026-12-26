@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHAPTERS, EVENTS, LAWS, TYPES } from '../src/content/events.js';
+import { CHAPTERS, EARNINGS, EVENTS, LAWS, TYPES } from '../src/content/events.js';
 import { candles, cluster, fitting, INTERVALS, locator, sessionTicks } from '../src/core/candles.js';
 import { makeFacts, sinceCovid, percent, signed } from '../src/core/facts.js';
 
@@ -148,4 +148,8 @@ test('date labels never crowd, at any zoom', () => {
 test('close markers join and far ones stay apart', () => {
   const groups = cluster([{ x: 0 }, { x: 10 }, { x: 80 }], 30);
   assert.deepEqual(groups.map((g) => g.items.length), [2, 1]);
+});
+
+test('the estimate quoted under the earnings chart is the one from June', () => {
+  assert.deepEqual(EARNINGS.filter((e) => e.name.endsWith('June 30')).map((e) => e.value), [-44.1]);
 });

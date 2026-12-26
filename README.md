@@ -38,7 +38,7 @@ npm run data
 
 The index is price only, stored as a derived figure with the February 19, 2020 close set to 100. The S&P 500 is a product of S&P Dow Jones Indices, and their terms apply to the original series. Dates and dollar figures were checked against primary sources wherever one could be opened: the Federal Reserve, CBO, BLS, WHO, CDC, FDA, Treasury, IRS and NBER, plus company releases and FactSet. The links are in [`src/content/events.js`](src/content/events.js) and on the page.
 
-Numbers in the text are calculated from the data and not typed in, so the story cannot drift from the chart. The tests check the turning points and the main claims.
+Market moves quoted in the text are calculated from the data, so the story cannot drift from the chart. Figures inside a news item come from the source it links to. The tests check the turning points and the main claims.
 
 **What it does not show:** cause. Markets move on expectations, and many things happen on any one day. This is history, for education. It is not investment advice.
 

@@ -90,7 +90,7 @@ single('rate-chart', 'Fed funds rate', series.fedFunds, [0, 6], (v) => percent(v
 // ------------------------------------------------------------ earnings
 
 bars($('earnings'), EARNINGS.map((e) => ({ name: e.name, value: e.value, soft: e.expected, link: e.source })), { signedColor: true });
-$('earnings-text').textContent = `On June 30, 2020, analysts expected profits to drop 44.1%. By then the market had been climbing for three months and had recovered ${f.whole(f.recovered('2020-06-30'))} of its fall.`;
+$('earnings-text').textContent = `On June 30, 2020, analysts expected profits to drop ${Math.abs(EARNINGS.find((e) => e.name.endsWith('June 30')).value)}%. By then the market had been climbing for three months and had recovered ${f.whole(f.recovered('2020-06-30'))} of its fall.`;
 
 // ------------------------------------------------------------ news days
 
