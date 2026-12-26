@@ -1,8 +1,8 @@
-# Priced In
+# COVID Stock Market Explorer
 
 **How the stock market traded COVID: before it, through it and since.** The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&P 500 did.
 
-### [Open Priced In](https://mannp09.github.io/priced-in/)
+### [Open The COVID Stock Market Explorer](https://mannp09.github.io/covid-stock-market-explorer/)
 
 ![Weekly candles of the S&P 500 since 2020, with news dots and the Fed balance sheet underneath](preview.png)
 
@@ -45,8 +45,8 @@ Market moves quoted in the text are calculated from the data, so the story canno
 ## Run It
 
 ```sh
-git clone https://github.com/mannp09/priced-in.git
-cd priced-in
+git clone https://github.com/mannp09/covid-stock-market-explorer.git
+cd covid-stock-market-explorer
 npx serve .
 npm test
 ```
