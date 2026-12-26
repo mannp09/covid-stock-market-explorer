@@ -6,37 +6,20 @@
 }
 
 :root {
-  --bg: #fff;
-  --tile: #f5f5f7;
-  --surface: #fff;
-  --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --hair: rgb(0 0 0 / 0.12);
-  --grid: #e8e8ed;
-  --orange: #c2410c;
-  --up: #0a7d55;
-  --down: #c9302c;
-  --blue: #0071e3;
-  --link: #0066cc;
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000;
-    --tile: #161617;
-    --surface: #242426;
-    --ink: #f5f5f7;
-    --ink-2: #a1a1a6;
-    --hair: rgb(255 255 255 / 0.16);
-    --grid: #2a2a2c;
-    --orange: #d9662b;
+  --bg: #000;
+  --tile: #161617;
+  --surface: #242426;
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --hair: rgb(255 255 255 / 0.16);
+  --grid: #2a2a2c;
+  --orange: #d9662b;
   --up: #30d158;
   --down: #ff6961;
-    --blue: #2997ff;
-    --link: #2997ff;
-  }
+  --blue: #2997ff;
+  --link: #2997ff;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -252,7 +235,7 @@ svg .dot { stroke: var(--surface); stroke-width: 2; pointer-events: none; }
 .bar.down { background: var(--down); }
 .bar.soft { opacity: 0.45; }
 .bar-value { font-size: 17px; font-variant-numeric: tabular-nums; }
-.narrow .chart-title { margin-top: clamp(36px, 5vw, 56px); }
+.page .content > .chart-title { margin-top: clamp(36px, 5vw, 56px); }
 
 .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: clamp(32px, 4vw, 48px) 0 24px; }
 .filters button { border: 0; border-radius: 980px; min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); transition: background-color 0.2s, color 0.2s; }
@@ -293,6 +276,7 @@ footer .content { display: flex; justify-content: space-between; gap: 16px; padd
   #now-metrics .metric { border: 0; }
 }
 @media (max-width: 640px) {
+  .nav nav a[href='#today'] { display: none; }
   .explorer .controls { justify-content: center; }
   .explorer .controls .seg { width: 100%; }
   .explorer .controls .seg button { flex: 1 1 auto; padding: 0 4px; font-size: 13px; }
