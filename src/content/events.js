@@ -77,38 +77,39 @@ export const EARNINGS = [
 ];
 
 /** The chapters of the scroll. Text is a function of the computed facts, so a
- *  number on the page can never drift from the data behind it. */
+ *  number on the page can never drift from the data behind it. `ride` is the
+ *  day the ride starts from when the chapter is picked. */
 export const CHAPTERS = [
   {
-    title: 'Before', view: ['2019-12-31', '2020-02-21'], events: ['2019-12-31', '2020-02-17'],
+    title: 'Before', ride: '2019-12-31', view: ['2019-12-31', '2020-02-21'], events: ['2019-12-31', '2020-02-17'],
     text: (f) => `Seven weeks of warnings, and the market kept climbing. On February 19 it closed at a record, up ${f.pct(f.change('2019-12-31', f.HIGH))} for the year.`,
   },
   {
-    title: 'The Fall', view: ['2020-02-14', '2020-03-25'], events: ['2020-03-03', '2020-03-15'],
+    title: 'The Fall', ride: '2020-02-19', view: ['2020-02-14', '2020-03-25'], events: ['2020-03-03', '2020-03-15'],
     text: (f) => `The market lost ${f.pct(-f.change(f.HIGH, f.LOW))} in ${f.sessions(f.HIGH, f.LOW)} sessions. The Fed cut to zero on a Sunday. On Monday the index fell ${f.pct(-f.move('2020-03-16'))}, its worst day of the pandemic.`,
   },
   {
-    title: 'The Rescue', view: ['2020-03-18', '2020-05-15'], events: ['2020-03-23', '2020-05-08'],
+    title: 'The Rescue', ride: '2020-03-23', view: ['2020-03-18', '2020-05-15'], events: ['2020-03-23', '2020-05-08'],
     text: (f) => `The low came the day the Fed took the limit off. When the CARES Act was signed, ${f.whole(f.recovered('2020-03-27'))} of the fall was already back. By the first checks' pay date it was ${f.whole(f.recovered('2020-04-15'))}.`,
   },
   {
-    title: 'The Blind Summer', view: ['2020-05-26', '2020-11-06'], events: ['2020-06-08', '2020-08-27'],
+    title: 'The Blind Summer', ride: '2020-05-26', view: ['2020-05-26', '2020-11-06'], events: ['2020-06-08', '2020-08-27'],
     text: (f) => `Companies stopped giving guidance and analysts kept cutting. The market looked past it. ${f.whole(f.recovered('2020-06-30'))} of the fall was back by the end of June, and all of it by ${f.date(f.backAtHigh)}.`,
   },
   {
-    title: 'The Vaccine', view: ['2020-10-26', '2021-01-15'], events: ['2020-11-09', '2020-12-27'],
+    title: 'The Vaccine', ride: '2020-11-05', view: ['2020-10-26', '2021-01-15'], events: ['2020-11-09', '2020-12-27'],
     text: (f) => `The biggest medical news of the pandemic moved the index only ${f.pct(f.move('2020-11-09'))}. By then the market stood ${f.pct(f.level('2020-11-06') - 100)} above its pre-COVID high.`,
   },
   {
-    title: 'The Second Wave Of Money', view: ['2021-01-04', '2021-12-31'], events: ['2021-03-11', '2021-11-26'],
+    title: 'The Second Wave Of Money', ride: '2021-01-04', view: ['2021-01-04', '2021-12-31'], events: ['2021-03-11', '2021-11-26'],
     text: (f) => `The largest relief law arrived a year after the low, with the market already ${f.pct(f.level('2021-03-11') - 100)} above its old high. Profits rebounded and prices kept climbing.`,
   },
   {
-    title: 'The Bill', view: ['2021-12-15', '2022-12-30'], events: ['2022-03-16', '2022-07-13'],
+    title: 'The Bill', ride: '2022-01-03', view: ['2021-12-15', '2022-12-30'], events: ['2022-03-16', '2022-07-13'],
     text: (f) => `The market peaked on ${f.date(f.PEAK_2022)}, ten weeks before the first rate hike. By October it was down ${f.pct(-f.change(f.PEAK_2022, f.LOW_2022))}. Even then it never went back below its pre-COVID high.`,
   },
   {
-    title: 'Since', view: ['2022-12-30', null], events: ['2023-05-05', '2023-05-11'],
+    title: 'Since', ride: '2023-01-03', view: ['2022-12-30', null], events: ['2023-05-05', '2023-05-11'],
     text: (f) => `The emergency ended in May 2023. On ${f.date(f.last)} the index closed at ${f.latest}, more than double where it stood before COVID.`,
   },
 ];

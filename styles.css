@@ -277,7 +277,7 @@ footer .content { display: flex; justify-content: space-between; gap: 16px; padd
   #now-metrics .metric { border: 0; }
 }
 @media (max-width: 640px) {
-  .nav nav a[href='#today'] { display: none; }
+  .nav nav a[href='#today'], .nav nav a[href='#story'], .nav nav a[href='#money'] { display: none; }
   .explorer .controls { justify-content: center; }
   .explorer .controls .seg { width: 100%; }
   .explorer .controls .seg button { flex: 1 1 auto; padding: 0 4px; font-size: 13px; }

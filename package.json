@@ -1,13 +1,14 @@
 {
   "name": "covid-stock-market-explorer",
-  "version": "1.0.0",
-  "description": "How the stock market traded COVID-19: the news, the stimulus, the earnings and the vaccines, on one timeline.",
+  "version": "2.0.0",
+  "description": "Ride the stock market through COVID-19 as a roller coaster, then see the news, the stimulus and what happened to 500 companies.",
   "type": "module",
   "private": true,
   "license": "MIT",
   "author": "Mann Patel (https://mannp.com)",
   "scripts": {
     "data": "node scripts/build-data.mjs",
+    "data:companies": "python scripts/build_companies.py",
     "test": "node --test",
     "start": "npx --yes serve ."
   }

@@ -1,18 +1,42 @@
 import { CHAPTERS, CHECKS, EARNINGS, EVENTS, LAWS, TYPES } from './content/events.js';
 import { makeFacts, sinceCovid, longDate, monthDate, percent, shortDate, signed } from './core/facts.js';
+import { readRide } from './ride/market.js';
+import { startRide } from './ride/ride.js';
 import { bars, html, lineChart, link } from './view/charts.js';
+import { showCompanies } from './view/companies.js';
 import { Explorer } from './view/explorer.js';
 import { Story, moveLabel } from './view/story.js';
 
 const $ = (id) => document.getElementById(id);
 
-const response = await fetch('data/series.json');
-if (!response.ok) throw new Error('The market data did not load.');
-const series = await response.json();
+const load = async (file, as = 'json') => {
+  const response = await fetch(`data/${file}`);
+  if (!response.ok) throw new Error(`${file} did not load.`);
+  return response[as]();
+};
+const [series, list, growth] = await Promise.all([
+  load('series.json'), load('companies.json'), load('companies.bin', 'arrayBuffer'),
+  document.fonts.load('800 40px Manrope').catch(() => {}), // the signs on the ride are painted with it
+]);
 const f = makeFacts(series);
 const dollars = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}T` : `$${v}B`);
 const trillions = (v) => `$${v.toFixed(1)}T`;
 const axisT = (v) => (v ? `$${v}T` : '$0');
+
+// ------------------------------------------------------------ the ride
+
+const market = readRide(series, list, growth);
+const stops = EVENTS.filter((e) => f.session(e) <= list.to).map((event) => {
+  const day = f.session(event);
+  return { ...event, day, index: market.on(day), below: f.level(day) < 100, moves: { market: f.move(day) } };
+});
+const ride = startRide({
+  market,
+  events: stops,
+  chapters: CHAPTERS.map(({ title, ride: day }) => ({ title, index: market.on(day) })),
+  onPick: (row) => companies.mark(row),
+});
+const companies = showCompanies({ market, onPick: ride.pick });
 
 // ------------------------------------------------------------ headline
 
@@ -116,6 +140,13 @@ const showNews = () => {
       explorer.visit(n);
     });
     what.append(title, html('span', '', event.text));
+    const stop = stops.find((s) => s.title === event.title);
+    if (stop) {
+      const board = html('button', 'text-button ride-into', 'Ride Into It');
+      board.type = 'button';
+      board.addEventListener('click', () => ride.rideInto(stop));
+      what.append(board);
+    }
     cell(what, 'what');
     cell(event.type, 'type');
     cell(moveLabel(f.move(session), session === event.date ? '' : shortDate(session)), 'num');

@@ -5,10 +5,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>COVID Stock Market Explorer</title>
-  <meta name="description" content="The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&amp;P 500 did. Before COVID, during it and since.">
+  <meta name="description" content="Ride the stock market through COVID. The S&amp;P 500 is one track, the Fed's balance sheet is the other, with 500 companies and the news along the way.">
   <meta name="theme-color" content="#000000">
   <meta property="og:title" content="COVID Stock Market Explorer">
-  <meta property="og:description" content="The news, the stimulus, the earnings and the vaccines, matched day by day to what the S&amp;P 500 did.">
+  <meta property="og:description" content="Ride the stock market through COVID, with the news, the stimulus and 500 companies along the way.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mannp09.github.io/covid-stock-market-explorer/">
   <meta property="og:image" content="https://mannp09.github.io/covid-stock-market-explorer/preview.png">
@@ -16,14 +16,16 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ride.css">
 </head>
 <body>
   <a class="skip" href="#chart">Skip to the chart</a>
   <header class="nav">
     <div class="nav-inner">
-      <a class="wordmark" href="#top">COVID<span class="name-rest"> Stock Market Explorer</span></a>
+      <h1 class="wordmark"><a href="#top">COVID<span class="name-rest"> Stock Market Explorer</span></a></h1>
       <nav aria-label="Sections">
         <a href="#chart">Chart</a>
+        <a href="#companies">Companies</a>
         <a href="#story">Story</a>
         <a href="#money">Money</a>
         <a href="#news-days">News</a>
@@ -34,10 +36,63 @@
   </header>
 
   <main id="top">
+    <section class="ride" id="ride" aria-label="The ride" data-view="side">
+      <canvas id="scene" tabindex="0" role="application" aria-label="The S&amp;P 500 and the Fed's balance sheet from the end of 2019 to May 2023 as two roller coaster tracks. Space plays, left and right arrows move a day, plus and minus zoom, 1, 2 and 3 change the view, and on the ride A, D, W and S turn your head."></canvas>
+      <div class="labels" id="labels"></div>
+      <p class="hover" id="hover" hidden></p>
+
+      <div class="now" id="readout-ride">
+        <p id="date"></p>
+        <dl>
+          <div><dt><i class="spot market"></i>S&amp;P 500</dt><dd id="now-market"></dd></div>
+          <div><dt><i class="spot fed"></i>Fed Balance Sheet</dt><dd class="dollars" id="now-dollars"></dd><dd id="now-fed"></dd></div>
+        </dl>
+        <p class="depth"><span id="depth"></span></p>
+        <p class="since">Change since February 19, 2020</p>
+      </div>
+
+      <article class="card" id="card" hidden>
+        <p id="card-date"></p>
+        <h2 id="card-title"></h2>
+        <p id="card-text"></p>
+        <p class="moves" id="card-moves"></p>
+        <a id="card-link" target="_blank" rel="noopener"></a>
+      </article>
+      <div class="chosen" id="chosen" hidden><span id="chosen-name"></span><b id="chosen-move"></b><button type="button" id="chosen-clear" aria-label="Stop following this company"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+
+      <div class="dock" id="dock">
+        <button class="pill" id="forward" type="button" hidden>Face Forward</button>
+        <p class="ride-hint" id="ride-hint">Press play to go over the edge. Tap the track to start anywhere, and scroll or pinch to zoom into the front seat.</p>
+        <p class="ride-hint" id="key" hidden></p>
+        <div class="line">
+          <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.500v13l11-6.500z"/><path class="stop" d="M8.500 6v12M15.500 6v12"/></svg></button>
+          <div class="timeline"><canvas id="mini" aria-hidden="true"></canvas><input id="scrub" type="range" min="0" step="1" aria-label="Day"></div>
+          <button class="round" id="sound" type="button" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="waves" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/><path class="muted" d="M16 10l4.500 4.500M20.500 10L16 14.500"/></svg></button>
+        </div>
+        <div class="ride-tools">
+          <select id="start" aria-label="Start at"></select>
+          <div class="seg" id="views" role="group" aria-label="View">
+            <button type="button" data-view="side">Side</button><button type="button" data-view="chase">Chase</button><button type="button" data-view="seat">Front Seat</button>
+          </div>
+          <div class="seg" id="kinds" role="group" aria-label="Track to ride">
+            <button type="button" data-kind="market">S&amp;P 500</button><button type="button" data-kind="fed">The Fed</button>
+          </div>
+          <button class="pill" id="crowd" type="button" aria-pressed="false">500 Companies</button>
+          <div class="zoom">
+            <button class="round" id="farther" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <input id="zoom" type="range" min="0" max="1000" step="1" aria-label="Zoom">
+            <button class="round" id="closer" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+          </div>
+          <button class="round" id="speed" type="button" aria-label="Speed, 1 times">1×</button>
+        </div>
+      </div>
+      <p class="no-webgl" id="no-webgl" hidden>This ride needs WebGL, which is off in this browser. Everything below still works.</p>
+    </section>
+
     <div class="night">
       <div class="hero">
-        <h1>COVID Stock Market Explorer</h1>
-        <p class="lede">How the stock market traded COVID: before it, through it and since.</p>
+        <h2>Every Day, Up Close</h2>
+        <p class="lede">The same market as candles, from before COVID to today. Drag it, zoom it and measure any two days.</p>
       </div>
 
       <section class="explorer" id="chart" aria-label="Interactive chart">
@@ -71,6 +126,35 @@
         <div class="steps" id="steps"></div>
       </section>
     </div>
+
+    <section class="page" id="companies">
+      <div class="head">
+        <h2>What Happened To The 500</h2>
+        <p class="lede" id="companies-text"></p>
+      </div>
+      <div class="content">
+        <div class="center"><div class="seg" id="moments" role="group" aria-label="Moment"></div></div>
+        <p class="moment-date" id="moment-date"></p>
+        <div class="metrics" id="company-metrics"></div>
+        <p class="five" id="five-text"></p>
+      </div>
+      <div class="content grid">
+        <article class="panel"><h3>By Sector</h3><p>The company in the middle of each one</p><div id="company-sectors"></div></article>
+        <article class="panel"><h3>Best And Worst</h3><p>Pick one to follow it on the ride</p><div class="ends"><div id="best"></div><div id="worst"></div></div></article>
+      </div>
+      <div class="content">
+        <div class="finder">
+          <input id="search" type="search" placeholder="Name or ticker" aria-label="Find a company" autocomplete="off" spellcheck="false">
+          <select id="sector" aria-label="Sector"><option value="">All Sectors</option></select>
+          <p id="found" role="status"></p>
+        </div>
+        <div class="panel company-table" tabindex="0" role="region" aria-label="Companies">
+          <table><thead><tr id="company-head"></tr></thead><tbody id="company-body"></tbody></table>
+        </div>
+        <button class="pill" id="more" type="button"></button>
+        <p class="note">Every company in the S&amp;P 500 on February 19, 2020, with its weight that day. Changes are price only, adjusted for splits and spin-offs. Companies that have been bought, have failed or are no longer quoted are followed until they left the index.</p>
+      </div>
+    </section>
 
     <section class="page" id="priced">
       <div class="head">
@@ -144,6 +228,9 @@
       <div class="content">
         <h2>Sources And Method</h2>
         <p>Market and economic series come from <a href="https://fred.stlouisfed.org">FRED</a>, through <span data-updated></span>: S&amp;P 500 (SP500), Fed assets (WALCL), M2 (M2SL), consumer prices (CPIAUCSL), fed funds (FEDFUNDS), unemployment (UNRATE), saving rate (PSAVERT), government transfers (A063RC1), after-tax corporate profits (CP) and GDP. Every news item links to the source it was checked against.</p>
+        <p>The two tracks and the 500 trails show change since the close on February 19, 2020, drawn to one scale. The ground is zero: a company that reached it would have lost everything. The Fed reports its balance sheet once a week, and between two reports the ride goes straight from one figure to the next. The bends are only for fun. The ride ends on May 11, 2023, when the federal emergency did, and the chart goes on to today.</p>
+        <p>Company weights come from the <a href="https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf">iShares Core S&amp;P 500 ETF</a>, which publishes what it holds. Closing prices come from Yahoo Finance, and from the fund for companies no longer quoted. The page stores changes, not prices. Added up by weight, the companies fell 33.9% to the low on March 23, 2020, the same as the index.</p>
+        <p>The balls beside the train are the biggest companies of that day: ten of them, eight on a tablet and six on a phone. A ball’s area is the company’s share of the S&amp;P 500 and its height is its move that day. On a day when one of them moves more than 12%, all the heights are drawn to a smaller scale so everyone fits. Weights are the real ones for every day, except July 8, 2022, when the fund has no file. Tesla joined the index in December 2020 and is not among the 500, so it has no ball. The wall beside the track is the depth: it runs from the track to the high a fall began from, or the low a climb began from. A new fall or climb is counted once the track has turned by 10%.</p>
         <p>The index is price only, without dividends, rebased to 100 on February 19, 2020 and shown to one decimal. The S&amp;P 500 is a product of S&amp;P Dow Jones Indices. Economic data gets revised, so a figure here can differ from the one first reported.</p>
         <p>This is history, for education. It is not investment advice.</p>
       </div>
