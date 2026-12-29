@@ -97,8 +97,6 @@ export function startRide({ market, events, chapters, onPick }) {
     card.hidden = true;
     delete card.dataset.spot;
     if (!event) return;
-    // On a fall the balls are low, so the news goes high, and the other way round.
-    card.dataset.way = tone(event.moves.market);
     $('card-date').textContent = longDate(event.date);
     $('card-title').textContent = event.title;
     $('card-text').textContent = event.text;
